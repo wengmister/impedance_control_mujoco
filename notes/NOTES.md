@@ -92,12 +92,10 @@ Important points:
 - `data.qfrc_bias` contains:
 
     $$
-      C + g + passive forces
+      C + g
     $$
 
-  (includes damping, actuator bias, springs, friction, soft constraints)
-
-Thus `mj_rne` gives clean rigid-body dynamics; `qfrc_bias` includes additional model-specific passive effects.
+  after the velocity stage. Joint damping and springs appear in `qfrc_passive`. Friction loss and contact enter through `qfrc_constraint`. Actuator effects appear in `qfrc_actuator`.
 
 - `flg_acc = 0` → use when desired acceleration is zero. Good for gravity comp.
 - `flg_acc = 1` → use when you compute a desired acceleration. Needed for proper inverse dynamics.

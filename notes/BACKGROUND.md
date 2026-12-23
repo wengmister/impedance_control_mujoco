@@ -1,5 +1,7 @@
 # Impedance Control - Background
 
+The xArm7 [controller comparison](CARTESIAN_COMPARISON.md) implements both task-space versions below and a third version which keeps the robot's natural inertia while compensating for reference acceleration and the changing Jacobian.
+
 This document summarizes the two formulations of impedance control:
 
 1. **Force-based impedance** (simple, no inertia shaping)
@@ -45,7 +47,7 @@ You directly output a force/wrench from a virtual spring-damper.
 
 ## 1.1 Joint-Space Force-Based Impedance
 
-Desired behavior:
+Low-acceleration approximation after bias compensation:
 
 $$
 D_q(\dot{q} - \dot{q}_d) + K_q(q - q_d) \approx \tau_{\mathrm{ext}}
@@ -67,7 +69,7 @@ $$
 
 ## 1.2 Task-Space Force-Based Impedance
 
-Desired behavior:
+Low-acceleration approximation after bias compensation:
 
 $$
 D_x(\dot{x} - \dot{x}_d) + K_x(x - x_d) \approx F_{\mathrm{ext}}
@@ -122,7 +124,7 @@ $$
 Then use inverse dynamics:
 
 $$
-\tau = M(q)\ddot{q}_{cmd} + C(q,\dot{q}) + g(q)
+\tau = M(q)\ddot{q}_{cmd} + C(q,\dot{q}) + g(q) - \hat{\tau}_{\mathrm{ext}}
 $$
 
 This requires the **full inverse dynamics**, because inertia shaping works by explicitly injecting the correct $M$, $C$, and $g$ terms.
@@ -157,7 +159,7 @@ Operational-space inverse dynamics:
 
 $$
 F_{\mathrm{cmd}}
-= \Lambda \ddot{x}_{cmd} + \mu(q,\dot{q}) + p(q)
+= \Lambda \ddot{x}_{cmd} + \mu(q,\dot{q}) + p(q) - \hat{F}_{\mathrm{ext}}
 $$
 
 Joint torques:
@@ -166,7 +168,7 @@ $$
 \tau = J^\top F_{\mathrm{cmd}}
 $$
 
-This shapes the apparent Cartesian inertia to match $M_d$.
+Use the same estimate of the load acting on the robot in both equations. The physical load already acts on the plant. Subtracting it in the inverse dynamics avoids counting it twice. Matching $M_d$ assumes accurate load estimates and dynamics, a full-rank task, and unsaturated actuation.
 
 ---
 
@@ -225,7 +227,7 @@ Below are the practical steps for each controller type.
 
     ```
     ex = x - x_des
-    edot = J @ qd
+    edot = J @ qd - xd_des
     ```
 
 4. Command wrench:
@@ -250,14 +252,13 @@ Compute desired $\ddot{q}_{cmd}$:
 qdd_cmd = qdd_des - inv(Md) @ (Dd @ ed + Kd @ e - tau_ext_est)
 ```
 
-Use RNE for inverse dynamics:
+Compute the commanded torque from the rigid-body dynamics after refreshing the state.
 
-data.qacc[:] = qdd_cmd
-mujoco.mj_rne(model, data, ...)
-tau = data.qfrc_inverse
-
-
-Apply.
+```python
+Mqdd = np.empty(model.nv)
+mujoco.mj_mulM(model, data, Mqdd, qdd_cmd)
+tau = Mqdd + data.qfrc_bias - tau_ext_est
+```
 
 ## 3.4 MuJoCo: Acceleration-Based Task-Space Impedance
 
@@ -265,13 +266,13 @@ Compute $x$, $\dot{x}$, and $J$.
 
 Compute $\ddot{x}_{cmd}$.
 
-Get $\Lambda$, $\mu$, $p$ from mass matrix APIs or RNE.
+Use the site Jacobian and its time derivative with joint-space bias compensation.
 
 Compute:
 
 ```python
-F_cmd = Lambda @ xdd_cmd + mu + p
-tau = J.T @ F_cmd
+F_cmd = Lambda @ (xdd_cmd - Jdot @ data.qvel) - F_ext_est
+tau = data.qfrc_bias + J.T @ F_cmd
 ```
 
 Apply.

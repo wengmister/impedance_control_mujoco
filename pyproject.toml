@@ -1,13 +1,15 @@
 [project]
 name = "impedance-controller-mujoco"
 version = "0.1.0"
-description = "Add your description here"
+description = "MuJoCo impedance control and teleoperation playground"
 readme = "README.md"
 requires-python = ">=3.11"
 dependencies = [
     "ipykernel>=7.1.0",
+    "matplotlib>=3.8",
     "mediapy>=1.2.4",
     "mujoco>=3.3.7",
+    "numpy>=2.0",
     "tqdm>=4.67.1",
 ]
 
@@ -17,4 +19,4 @@ build-backend = "setuptools.build_meta"
 
 [tool.setuptools.packages.find]
 where = ["."]
-include = ["xarm_impedance*", "util*", "bilateral_impedance*"]
+include = ["impedance_playground*", "util*", "bilateral_impedance*"]

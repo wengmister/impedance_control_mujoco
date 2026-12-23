@@ -3,6 +3,29 @@ A playground for impedance control in mujoco
 
 Assets adopted from [Mujoco Menagerie](https://github.com/google-deepmind/mujoco_menagerie)
 
+## Compare Cartesian impedance on the xArm7
+
+Use the project root and [uv](https://docs.astral.sh/uv/). Only the xArm7 assets are needed.
+
+```bash
+git submodule update --init --depth 1 mujoco_menagerie
+uv sync --locked
+uv run python -m unittest discover -s tests -v
+uv run python -m impedance_playground.benchmark
+uv run python -m impedance_playground.benchmark --ideal
+```
+
+Both benchmark commands run headlessly on the CPU. They save traces, a summary, the configuration and a plot under `runs/stock` or `runs/ideal`. The second command removes joint damping and friction loss. The contact model and actuator limits stay active.
+
+To watch an individual trial or use the original xArm viewer, run one of these commands with a graphical display.
+
+```bash
+uv run python -m impedance_playground.benchmark --view --task wipe --controller shaped
+uv run python -m impedance_playground.xarm_control --space task --mode ee_traj --controller natural
+```
+
+Choose `baseline`, `natural` or `shaped`. See the [experiment guide and results](notes/CARTESIAN_COMPARISON.md) for the equations, trial definitions and measured errors.
+
 ## Trajectory tracking with impedance    
 ![impedance](https://github.com/user-attachments/assets/2ecda5ec-4b9e-4a61-971b-268b8af3dc68)
 
