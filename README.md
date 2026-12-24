@@ -5,6 +5,16 @@ Assets adopted from [Mujoco Menagerie](https://github.com/google-deepmind/mujoco
 
 ## Compare Cartesian impedance on the xArm7
 
+The baseline, natural-inertia and shaped-inertia controllers use the same stiffness and damping gains. Watch how far each wrist moves under a 20 N push at extended reach, then compare the contact forces as the tool wipes a figure eight on a 12° plate.
+
+[![Three synchronized xArm7 simulations showing wrist deflection during a push and normal force during a wipe](notes/results/xarm-comparison.gif)](https://wengmister.github.io/assets/images/project_images/impedance-control/xarm-comparison.mp4)
+
+[Watch the full-resolution video (MP4, 15 s)](https://wengmister.github.io/assets/images/project_images/impedance-control/xarm-comparison.mp4) · [Compare the measurements](notes/CARTESIAN_COMPARISON.md#saved-measurements)
+
+With shaped inertia, the tool deflected 17.5 mm under the push and ended about 1 mm from its starting point. During the wipe, shaping inertia reduced tangential RMS error by 27% and increased peak normal force by 30% relative to the baseline.
+
+### Run the comparison
+
 Use the project root and [uv](https://docs.astral.sh/uv/). Only the xArm7 assets are needed.
 
 ```bash
